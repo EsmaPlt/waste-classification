@@ -1,0 +1,2 @@
+model,n_test_images,accuracy,macro_precision,macro_recall,macro_f1,ms_per_image
+svm,380,0.7447,0.7415,0.7346,0.737,7.11
