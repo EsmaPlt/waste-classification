@@ -26,7 +26,7 @@ def collect_images(data_dir: Path) -> pd.DataFrame:
             raise FileNotFoundError(f"Missing class folder: {class_dir}")
         for img_path in sorted(class_dir.iterdir()):
             if img_path.suffix.lower() in IMAGE_EXTENSIONS:
-                rows.append({"path": img_path.as_posix(), "label": label})
+                rows.append({"path": f"{label}/{img_path.name}", "label": label})
     return pd.DataFrame(rows)
 
 
