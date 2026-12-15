@@ -1,0 +1,70 @@
+{
+  "model": "HSV histogram + HOG + SVM (RBF)",
+  "feature_length": 2276,
+  "best_C": 10,
+  "best_gamma": 0.0001,
+  "val_macro_f1": 0.7529,
+  "ms_per_image": 7.11,
+  "tuning": [
+    {
+      "C": 0.1,
+      "gamma": "scale",
+      "val_macro_f1": 0.2938
+    },
+    {
+      "C": 0.1,
+      "gamma": 0.001,
+      "val_macro_f1": 0.069
+    },
+    {
+      "C": 0.1,
+      "gamma": 0.0001,
+      "val_macro_f1": 0.1176
+    },
+    {
+      "C": 1,
+      "gamma": "scale",
+      "val_macro_f1": 0.671
+    },
+    {
+      "C": 1,
+      "gamma": 0.001,
+      "val_macro_f1": 0.6312
+    },
+    {
+      "C": 1,
+      "gamma": 0.0001,
+      "val_macro_f1": 0.6427
+    },
+    {
+      "C": 10,
+      "gamma": "scale",
+      "val_macro_f1": 0.6978
+    },
+    {
+      "C": 10,
+      "gamma": 0.001,
+      "val_macro_f1": 0.643
+    },
+    {
+      "C": 10,
+      "gamma": 0.0001,
+      "val_macro_f1": 0.7529
+    },
+    {
+      "C": 100,
+      "gamma": "scale",
+      "val_macro_f1": 0.6978
+    },
+    {
+      "C": 100,
+      "gamma": 0.001,
+      "val_macro_f1": 0.643
+    },
+    {
+      "C": 100,
+      "gamma": 0.0001,
+      "val_macro_f1": 0.7416
+    }
+  ]
+}

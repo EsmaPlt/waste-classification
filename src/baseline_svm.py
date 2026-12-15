@@ -59,8 +59,9 @@ def extract_features(path: str) -> np.ndarray:
     return np.concatenate([color_histogram(img), hog_features(img)])
 
 
-def features_for(df: pd.DataFrame) -> np.ndarray:
-    return np.stack([extract_features(p) for p in df["path"]])
+def features_for(df: pd.DataFrame, data_dir: str) -> np.ndarray:
+    # split.csv stores short paths like "glass/glass1.jpg", so add the dataset folder
+    return np.stack([extract_features(f"{data_dir}/{p}") for p in df["path"]])
 
 
 def build_model(C, gamma):
@@ -72,6 +73,7 @@ def build_model(C, gamma):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--split", default="splits/split.csv")
+    parser.add_argument("--data_dir", default="data/dataset-resized")
     parser.add_argument("--results_dir", default="results")
     args = parser.parse_args()
 
@@ -85,7 +87,8 @@ def main():
 
     print("Extracting features...")
     t0 = time.time()
-    X_train, X_val = features_for(train_df), features_for(val_df)
+    X_train = features_for(train_df, args.data_dir)
+    X_val = features_for(val_df, args.data_dir)
     y_train, y_val = train_df["label"].values, val_df["label"].values
     print(f"  feature length: {X_train.shape[1]}  ({time.time() - t0:.1f} s)")
 
@@ -110,7 +113,7 @@ def main():
 
     # ---- 3) predict the test set once, timing the full path per image ----
     t0 = time.time()
-    X_test = features_for(test_df)
+    X_test = features_for(test_df, args.data_dir)
     proba = final_model.predict_proba(X_test)
     ms_per_image = (time.time() - t0) * 1000 / len(test_df)
     classes = final_model.classes_
