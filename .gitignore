@@ -1,0 +1,9 @@
+# dataset and large files are not stored on GitHub
+data/
+*.zip
+*.h5
+*.keras
+*.joblib
+__pycache__/
+.ipynb_checkpoints/
+.venv/
