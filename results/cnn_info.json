@@ -1,0 +1,23 @@
+{
+  "model": "EfficientNetB0 (ImageNet) transfer learning",
+  "img_size": 224,
+  "batch_size": 32,
+  "dropout": 0.3,
+  "augmentation": "flip, rotation 0.05, zoom 0.1, brightness 0.1",
+  "stage1": {
+    "epochs": 15,
+    "lr": 0.001,
+    "frozen_base": true
+  },
+  "stage2": {
+    "epochs": 15,
+    "lr": 1e-05,
+    "unfrozen_top_layers": 20,
+    "batchnorm_frozen": true
+  },
+  "early_stopping": "val_loss, patience 3, restore_best_weights",
+  "final_val_accuracy": 0.8865,
+  "test_accuracy": 0.8947,
+  "inference_ms_per_image": 40.63,
+  "inference_hardware": "Google Colab Tesla T4 GPU"
+}
