@@ -12,6 +12,9 @@ import os
 import time
 
 os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")  # hide TensorFlow info messages
+# oneDNN made inference ~50x slower on our Windows test laptop (2000 ms vs 37 ms per image),
+# so it is turned off by default. Set TF_ENABLE_ONEDNN_OPTS=1 to turn it back on.
+os.environ.setdefault("TF_ENABLE_ONEDNN_OPTS", "0")
 
 import numpy as np
 import tensorflow as tf
