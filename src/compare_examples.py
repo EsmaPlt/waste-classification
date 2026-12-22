@@ -123,10 +123,10 @@ def main():
     print("Difference is statistically significant (p < 0.05)" if p < 0.05
           else "Difference is NOT statistically significant (p >= 0.05)")
 
-    summary = pd.DataFrame({"group": [t for _, t in GROUPS], "count": counts.values})
-    summary.loc[len(summary)] = ["McNemar chi2", round(stat, 3)]
-    summary.loc[len(summary)] = ["McNemar p-value", f"{p:.2e}"]
-    summary.to_csv(out_dir / "agreement.csv", index=False)
+    rows = [{"item": t, "value": int(counts[g])} for g, t in GROUPS]
+    rows += [{"item": "McNemar chi2", "value": round(stat, 3)},
+             {"item": "McNemar p-value", "value": f"{p:.2e}"}]
+    pd.DataFrame(rows).to_csv(out_dir / "agreement.csv", index=False)
 
     make_figure(df, args.data_dir, out_dir / "examples_comparison.png")
     print(f"\nSaved {out_dir / 'agreement.csv'} and {out_dir / 'examples_comparison.png'}")
