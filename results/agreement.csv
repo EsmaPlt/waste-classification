@@ -1,0 +1,7 @@
+group,count
+Both correct,269.0
+"SVM wrong, CNN correct",71.0
+"SVM correct, CNN wrong",14.0
+Both wrong,26.0
+McNemar chi2,36.894
+McNemar p-value,1.25e-09
