@@ -88,7 +88,9 @@ def main():
     for name in table.index:
         info_file = out_dir / f"{name}_info.json"
         if info_file.exists():
-            table.loc[name, "ms_per_image"] = json.loads(info_file.read_text()).get("ms_per_image")
+            info = json.loads(info_file.read_text())
+            # SVM saves "ms_per_image", the CNN notebook saves "inference_ms_per_image"
+            table.loc[name, "ms_per_image"] = info.get("ms_per_image", info.get("inference_ms_per_image"))
 
     table.to_csv(out_dir / "comparison.csv")
     print("\n=== Comparison ===")
