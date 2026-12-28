@@ -9,10 +9,19 @@ The application takes a photo of a single waste item and classifies it into one 
 
 Both models were evaluated once on the same held-out test set (380 images).
 
-| Model | Accuracy | Macro precision | Macro recall | Macro F1 | Inference time |
-|---|---|---|---|---|---|
-| HSV + HOG + SVM (baseline) | 0.745 | 0.741 | 0.735 | 0.737 | 7.1 ms/image (laptop CPU) |
-| EfficientNetB0 (transfer learning) | **0.895** | **0.910** | **0.871** | **0.885** | 40.6 ms/image (Colab T4 GPU) |
+| Model | Accuracy | Macro precision | Macro recall | Macro F1 |
+|---|---|---|---|---|
+| HSV + HOG + SVM (baseline) | 0.745 | 0.741 | 0.735 | 0.737 |
+| EfficientNetB0 (transfer learning) | **0.895** | **0.910** | **0.871** | **0.885** |
+
+Inference time per image:
+
+| Model | Laptop 1: Intel Core i7-7500U CPU | Laptop 2: Windows laptop CPU | Colab Tesla T4 GPU |
+|---|---|---|---|
+| HSV + HOG + SVM | 7.1 ms | – | – |
+| EfficientNetB0 | 52.2 ms | 35.8 ms | 40.6 ms |
+
+CNN CPU times are averages of 50 runs after one warm-up run (`predict.py --repeat 50`). The SVM time includes feature extraction and was averaged over the 380 test images.
 
 McNemar's test on the per-image results: χ² = 36.89, p = 1.25 × 10⁻⁹. The CNN corrected 71 SVM errors and introduced 14 new ones.
 
@@ -43,11 +52,16 @@ waste-classification/
 
 **Software:** Python 3.12. Exact library versions are in `requirements.txt`.
 
+Tested with Python 3.12.10 (laptop 1) and Python 3.14.8 (laptop 2) on Windows, both with TensorFlow 2.22.1 and Keras 3.16.0.
+
 **Hardware used:**
-- Baseline, evaluation and demo: laptop with an Intel Core i7-7500U CPU (2.70 GHz), no GPU
+- Baseline, evaluation and demo: laptop 1 with an Intel Core i7-7500U CPU (2.70 GHz), no GPU
+- Demo and CPU timing: laptop 1 and laptop 2 (Windows laptop, CPU only)
 - CNN training: Google Colab with a Tesla T4 GPU (free tier)
 
 The demo (`predict.py`) runs on a normal laptop CPU. A GPU is only needed to retrain the CNN in reasonable time.
+
+**Note on CPU speed:** on Windows, TensorFlow's oneDNN optimizations made CNN inference about 50 times slower on our test laptop (about 2000 ms instead of about 36 ms per image, with the same predictions). `predict.py` and `gradcam.py` therefore turn oneDNN off by default (`TF_ENABLE_ONEDNN_OPTS=0`). Set `TF_ENABLE_ONEDNN_OPTS=1` before running to turn it back on.
 
 ## Installation
 
@@ -75,7 +89,7 @@ The folders must be `data/dataset-resized/<class>/`.
 
 The trained EfficientNetB0 model is about 27 MB, so it is not stored on GitHub.
 
-Download link: **MODEL_LINK_HERE**
+Download link: https://drive.google.com/file/d/1gdhjzZvywJm2LOTl3k3r23NuMvraaYM5/view?usp=drive_link
 
 Save it as `models/efficientnetb0_trashnet.keras`.
 
@@ -90,6 +104,42 @@ python src/predict.py samples/glass_example.jpg --repeat 50    # average time ov
 ```
 
 Any photo of a single waste item can be used as input.
+
+Example output (laptop 1, CPU):
+
+```
+Image:      samples/glass_example.jpg
+Prediction: glass  (confidence 0.99)
+Top-3:
+  glass      0.987
+  plastic    0.013
+  metal      0.000
+Inference time: 52.2 ms per image on CPU (average of 50 run(s))
+```
+
+This glass jar was classified as plastic by the SVM baseline and correctly as glass by the CNN.
+
+## Sample inputs and outputs
+
+`samples/` contains one test image per class, taken from the test split:
+
+| File | True class | CNN prediction |
+|---|---|---|
+| `cardboard_example.jpg` | cardboard | cardboard (1.00) |
+| `glass_example.jpg` | glass | glass (0.99) |
+| `metal_example.jpg` | metal | metal (1.00) |
+| `paper_example.jpg` | paper | paper (1.00) |
+| `plastic_example.jpg` | plastic | plastic (0.97) |
+| `trash_example.jpg` | trash | trash (1.00) |
+
+- `samples/demo_outputs.txt`: full `predict.py` output for all six images
+- `samples/gradcam_glass_example.png`: Grad-CAM heatmap for the glass example
+
+To run the demo on all samples (PowerShell):
+
+```
+Get-ChildItem samples\*.jpg | ForEach-Object { python src/predict.py $_.FullName }
+```
 
 ## Reproducing the results
 
