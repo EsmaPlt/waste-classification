@@ -1,8 +1,2 @@
-numpy
-pandas
-opencv-python
-scikit-image
-scikit-learn
-matplotlib
-joblib
-tensorflow
+paho-mqtt==2.1.0
+PyYAML==6.0.2

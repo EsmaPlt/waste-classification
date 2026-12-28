@@ -1,26 +1,127 @@
 # Recyclable Waste Classification Using Transfer Learning
 
-SENG435 Introduction to Digital Image Processing - course project
+SENG435 Introduction to Digital Image Processing – course project
 Esma Hatun Polat (22050911006), Ceyda Erginyürek (22050911001)
 
-Classifies waste images into six classes (cardboard, glass, metal, paper, plastic, trash).
-Compares EfficientNetB0 transfer learning with an HSV color histogram + HOG + SVM baseline.
+The application takes a photo of a single waste item and classifies it into one of six classes: **cardboard, glass, metal, paper, plastic, trash**. It compares an intelligent method, **EfficientNetB0 transfer learning**, with a classical baseline, an **HSV color histogram + HOG + SVM** classifier, on the same test images.
 
-## Setup
+## Results
+
+Both models were evaluated once on the same held-out test set (380 images).
+
+| Model | Accuracy | Macro precision | Macro recall | Macro F1 | Inference time |
+|---|---|---|---|---|---|
+| HSV + HOG + SVM (baseline) | 0.745 | 0.741 | 0.735 | 0.737 | 7.1 ms/image (laptop CPU) |
+| EfficientNetB0 (transfer learning) | **0.895** | **0.910** | **0.871** | **0.885** | 40.6 ms/image (Colab T4 GPU) |
+
+McNemar's test on the per-image results: χ² = 36.89, p = 1.25 × 10⁻⁹. The CNN corrected 71 SVM errors and introduced 14 new ones.
+
+Full outputs are in `results/`: `comparison.csv`, per-class metrics, confusion matrices, error lists, `examples_comparison.png`, Grad-CAM figures and training curves.
+
+## Project structure
+
 ```
-pip install -r requirements.txt
+waste-classification/
+├── README.md
+├── requirements.txt
+├── data/                     # TrashNet goes here (not on GitHub)
+├── models/                   # trained CNN goes here (not on GitHub, see "Trained model")
+├── splits/split.csv          # shared train / val / test split (path, label, split)
+├── src/
+│   ├── prepare_data.py       # creates the stratified 70/15/15 split
+│   ├── baseline_svm.py       # HSV histogram + HOG + SVM baseline
+│   ├── evaluate.py           # metrics, confusion matrices, comparison table
+│   ├── compare_examples.py   # per-image comparison, McNemar test, example figure
+│   ├── predict.py            # demo: classify one image with the CNN
+│   └── gradcam.py            # Grad-CAM heatmap for one image
+├── notebooks/train_cnn.ipynb # EfficientNetB0 training (Google Colab)
+├── samples/                  # example input images and their outputs
+└── results/                  # all reported numbers and figures
+```
+
+## Requirements
+
+**Software:** Python 3.12. Exact library versions are in `requirements.txt`.
+
+**Hardware used:**
+- Baseline, evaluation and demo: laptop with an Intel Core i7-7500U CPU (2.70 GHz), no GPU
+- CNN training: Google Colab with a Tesla T4 GPU (free tier)
+
+The demo (`predict.py`) runs on a normal laptop CPU. A GPU is only needed to retrain the CNN in reasonable time.
+
+## Installation
+
+```
+git clone https://github.com/EsmaPlt/waste-classification.git
+cd waste-classification
+python -m pip install -r requirements.txt
 ```
 
 ## Dataset
-TrashNet (Thung & Yang): https://github.com/garythung/trashnet
-Download `dataset-resized.zip`, unzip it into `data/` so the folders are `data/dataset-resized/<class>/`.
 
-## Run
+TrashNet (Thung and Yang, 2016): https://github.com/garythung/trashnet
+2,527 images, 6 classes, one object per image on a white background, resized version 512×384.
+
+Download and unzip it into `data/` (Windows PowerShell):
+
 ```
-python src/prepare_data.py          # creates splits/split.csv (shared split)
-python src/baseline_svm.py          # baseline -> results/svm_test_predictions.csv
-# CNN: notebooks/train_cnn.ipynb    -> results/cnn_test_predictions.csv
-python src/evaluate.py results/svm_test_predictions.csv results/cnn_test_predictions.csv
+Invoke-WebRequest -Uri "https://github.com/garythung/trashnet/raw/master/data/dataset-resized.zip" -OutFile "data\dataset-resized.zip"
+Expand-Archive -Path "data\dataset-resized.zip" -DestinationPath "data" -Force
 ```
 
-(to be completed: hardware, library versions, model weights link, demo command)
+The folders must be `data/dataset-resized/<class>/`.
+
+## Trained model
+
+The trained EfficientNetB0 model is about 27 MB, so it is not stored on GitHub.
+
+Download link: **MODEL_LINK_HERE**
+
+Save it as `models/efficientnetb0_trashnet.keras`.
+
+## Running the demo
+
+Classify one image and print the class, confidence, top-3 classes and inference time:
+
+```
+python src/predict.py samples/glass_example.jpg
+python src/predict.py samples/glass_example.jpg --gradcam      # also save a Grad-CAM heatmap
+python src/predict.py samples/glass_example.jpg --repeat 50    # average time over 50 runs
+```
+
+Any photo of a single waste item can be used as input.
+
+## Reproducing the results
+
+Run the steps in this order from the project folder:
+
+```
+python src/prepare_data.py                 # 1. split -> splits/split.csv (random_state=42)
+python src/baseline_svm.py                 # 2. SVM baseline -> results/svm_*
+#                                            3. CNN: run notebooks/train_cnn.ipynb in Google Colab
+#                                               -> results/cnn_test_predictions.csv, cnn_info.json, model file
+python src/evaluate.py results/svm_test_predictions.csv results/cnn_test_predictions.csv   # 4. metrics
+python src/compare_examples.py             # 5. per-image comparison, McNemar test, example figure
+```
+
+**Notes on reproducibility**
+- `splits/split.csv` is already in the repository. Both models use it, so step 1 is only needed to recreate it. With `random_state=42` it produces the same split.
+- **SVM:** C and gamma are chosen on the validation set only. The final model is retrained on train + val and tested once on the test set.
+- **CNN:** trained on the training set only, because the validation set is used for early stopping. The notebook downloads `split.csv` from this repository and uses `tf.keras.utils.set_random_seed(42)`. GPU training is not fully deterministic, so a rerun can give slightly different numbers.
+- The test set was used only for the final evaluation of both models, never for tuning.
+
+## Methods in short
+
+**Baseline:** each image is resized to 128×128. An HSV color histogram (8×8×8 = 512 values) and HOG features (9 orientations, 16×16 cells, 2×2 blocks) give 2,276 features in total. These are standardized and classified with an RBF-kernel SVM. The best setting, C = 10 and gamma = 0.0001, was chosen by validation macro F1.
+
+**CNN:** EfficientNetB0 pretrained on ImageNet, input 224×224, with a new head (global average pooling, dropout 0.3, 6-class softmax). Augmentation is applied to training images only: horizontal flip, rotation, zoom and brightness. Training has two stages:
+1. Frozen base, Adam with learning rate 1e-3, 15 epochs.
+2. Last 20 layers unfrozen, BatchNorm layers kept frozen, Adam with learning rate 1e-5, 15 epochs.
+
+Early stopping monitors validation loss.
+
+## Acknowledgements
+
+- Dataset: G. Thung and M. Yang, TrashNet, https://github.com/garythung/trashnet
+- Pretrained EfficientNetB0 weights (ImageNet) from Keras Applications
+- Libraries: TensorFlow/Keras, scikit-learn, scikit-image, OpenCV, pandas, NumPy, SciPy, Matplotlib
