@@ -1,0 +1,36 @@
+{
+  "runs": [
+    {
+      "seed": 42,
+      "val_accuracy": 0.8865,
+      "test_accuracy": 0.8947,
+      "test_macro_f1": 0.8853
+    },
+    {
+      "seed": 1,
+      "val_accuracy": 0.8786,
+      "test_accuracy": 0.8947,
+      "test_macro_f1": 0.8896
+    },
+    {
+      "seed": 2,
+      "val_accuracy": 0.8707,
+      "test_accuracy": 0.8947,
+      "test_macro_f1": 0.8851
+    }
+  ],
+  "summary_mean_std": {
+    "val_accuracy": {
+      "mean": 0.8786,
+      "std": 0.0079
+    },
+    "test_accuracy": {
+      "mean": 0.8947,
+      "std": 0.0
+    },
+    "test_macro_f1": {
+      "mean": 0.8867,
+      "std": 0.0025
+    }
+  }
+}
