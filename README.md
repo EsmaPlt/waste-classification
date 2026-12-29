@@ -16,7 +16,7 @@ Both models were evaluated once on the same held-out test set (380 images).
 
 Inference time per image:
 
-| Model | Laptop 1: Intel Core i7-7500U CPU | Laptop 2: Windows laptop CPU | Colab Tesla T4 GPU |
+| Model | Laptop 1: Intel Core i7-7500U CPU | Laptop 2: Intel Core i7-10750H CPU | Colab Tesla T4 GPU |
 |---|---|---|---|
 | HSV + HOG + SVM | 7.1 ms | – | – |
 | EfficientNetB0 | 52.2 ms | 35.8 ms | 40.6 ms |
@@ -42,7 +42,9 @@ waste-classification/
 │   ├── evaluate.py           # metrics, confusion matrices, comparison table
 │   ├── compare_examples.py   # per-image comparison, McNemar test, example figure
 │   ├── predict.py            # demo: classify one image with the CNN
-│   └── gradcam.py            # Grad-CAM heatmap for one image
+│   ├── gradcam.py            # Grad-CAM heatmap for one image
+│   ├── app.py                # WasteSort desktop application (Tkinter + SQLite)
+│   └── seed_database.py      # load a folder of images into the application database
 ├── notebooks/train_cnn.ipynb # EfficientNetB0 training (Google Colab)
 ├── samples/                  # example input images and their outputs
 └── results/                  # all reported numbers and figures
@@ -56,7 +58,7 @@ Tested with Python 3.12.10 (laptop 1) and Python 3.14.8 (laptop 2) on Windows, b
 
 **Hardware used:**
 - Baseline, evaluation and demo: laptop 1 with an Intel Core i7-7500U CPU (2.70 GHz), no GPU
-- Demo and CPU timing: laptop 1 and laptop 2 (Windows laptop, CPU only)
+- Demo and CPU timing: laptop 1 and laptop 2 (Intel Core i7-10750H, 12 logical cores), both Windows, CPU only
 - CNN training: Google Colab with a Tesla T4 GPU (free tier)
 
 The demo (`predict.py`) runs on a normal laptop CPU. A GPU is only needed to retrain the CNN in reasonable time.
@@ -118,6 +120,34 @@ Inference time: 52.2 ms per image on CPU (average of 50 run(s))
 ```
 
 This glass jar was classified as plastic by the SVM baseline and correctly as glass by the CNN.
+
+## Desktop application (WasteSort)
+
+`src/app.py` is a desktop console for staff at a waste sorting station. It uses the trained CNN and stores every classification in a local SQLite database (`data/wastesort.db`), so history and statistics are kept between sessions.
+
+```
+python src/app.py
+```
+
+| View | What it does |
+|---|---|
+| Classify item | Classifies one photo: bin decision, confidence, probabilities of all six classes and a Grad-CAM heatmap |
+| Batch sort | Classifies every image in a folder and lists the results |
+| Review queue | Items below the confidence threshold are not sorted automatically; a staff member checks them and confirms the correct material |
+| Dashboard | Live statistics: items per bin, items per day, confidence distribution, detected materials |
+| History | All stored records with filters and CSV export |
+| System | Confidence threshold (default 70%), database and model information |
+
+Items whose top-class probability is below the threshold are sent to the review queue instead of a bin. This keeps uncertain predictions, such as images that look very different from the training data, under human control.
+
+To load a folder of images into the database before a session (already stored images are skipped):
+
+```
+python src/seed_database.py path\to\folder
+python src/seed_database.py --test-split      # the 380 held-out test images from splits/split.csv
+```
+
+Tkinter and sqlite3 are part of the standard Python installation, so the application needs no extra libraries. The database and any loaded photos stay in `data/`, which is not stored on GitHub.
 
 ## Sample inputs and outputs
 
