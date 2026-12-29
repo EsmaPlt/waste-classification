@@ -1,0 +1,48 @@
+﻿
+Image:      C:\Users\Esma\Documents\Projects\waste-classification\samples\cardboard_example.jpg
+Prediction: cardboard  (confidence 1.00)
+Top-3:
+  cardboard  1.000
+  paper      0.000
+  trash      0.000
+Inference time: 51.6 ms per image on CPU (average of 1 run(s))
+
+Image:      C:\Users\Esma\Documents\Projects\waste-classification\samples\glass_example.jpg
+Prediction: glass  (confidence 0.99)
+Top-3:
+  glass      0.987
+  plastic    0.013
+  metal      0.000
+Inference time: 47.2 ms per image on CPU (average of 1 run(s))
+
+Image:      C:\Users\Esma\Documents\Projects\waste-classification\samples\metal_example.jpg
+Prediction: metal  (confidence 1.00)
+Top-3:
+  metal      0.996
+  glass      0.002
+  paper      0.001
+Inference time: 48.8 ms per image on CPU (average of 1 run(s))
+
+Image:      C:\Users\Esma\Documents\Projects\waste-classification\samples\paper_example.jpg
+Prediction: paper  (confidence 1.00)
+Top-3:
+  paper      0.999
+  plastic    0.000
+  cardboard  0.000
+Inference time: 47.0 ms per image on CPU (average of 1 run(s))
+
+Image:      C:\Users\Esma\Documents\Projects\waste-classification\samples\plastic_example.jpg
+Prediction: plastic  (confidence 0.97)
+Top-3:
+  plastic    0.965
+  trash      0.018
+  paper      0.013
+Inference time: 49.8 ms per image on CPU (average of 1 run(s))
+
+Image:      C:\Users\Esma\Documents\Projects\waste-classification\samples\trash_example.jpg
+Prediction: trash  (confidence 1.00)
+Top-3:
+  trash      0.996
+  paper      0.002
+  metal      0.002
+Inference time: 47.0 ms per image on CPU (average of 1 run(s))
